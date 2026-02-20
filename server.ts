@@ -225,7 +225,10 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`TechShop Server running on http://localhost:${PORT}`);
+    console.log('=========================================');
+    console.log(`🚀 TechShop Server is LIVE on port ${PORT}`);
+    console.log(`📁 Database: ${dbPath}`);
+    console.log('=========================================');
   });
 }
 
