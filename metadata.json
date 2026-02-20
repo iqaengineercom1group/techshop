@@ -1,0 +1,5 @@
+{
+  "name": "TechShop - Fiddler Test Lab",
+  "description": "A specialized e-commerce platform designed for testing web debugging proxies like Fiddler, featuring various HTTP methods, custom headers, and error simulations.",
+  "requestFramePermissions": []
+}
