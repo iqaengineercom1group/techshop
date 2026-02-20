@@ -12,7 +12,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const JWT_SECRET = 'techshop-secret-key';
-const db = new Database('techshop.db');
+const dbPath = path.join(__dirname, 'techshop.db');
+console.log(`Initializing database at: ${dbPath}`);
+const db = new Database(dbPath);
 
 // Initialize Database
 db.exec(`
@@ -42,25 +44,34 @@ db.exec(`
 `);
 
 // Seed Products if empty
-const productCount = db.prepare('SELECT COUNT(*) as count FROM products').get() as { count: number };
-const products = [
-  ['iPhone 15 Pro', 999.99, 'Smartphones', 'The latest iPhone with titanium design.', 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800&q=80'],
-  ['MacBook Air M3', 1099.00, 'Laptops', 'Supercharged by M3 chip.', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80'],
-  ['Sony WH-1000XM5', 349.99, 'Accessories', 'Industry-leading noise canceling headphones.', 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&q=80'],
-  ['Samsung Galaxy S24', 799.99, 'Smartphones', 'Galaxy AI is here.', 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&q=80'],
-  ['iPad Pro', 799.00, 'Tablets', 'The ultimate iPad experience.', 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&q=80'],
-  ['Logitech MX Master 3S', 99.00, 'Accessories', 'Performance wireless mouse.', 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80'],
-];
+try {
+  const productCount = db.prepare('SELECT COUNT(*) as count FROM products').get() as { count: number };
+  console.log(`Current product count: ${productCount.count}`);
+  
+  const products = [
+    ['iPhone 15 Pro', 999.99, 'Smartphones', 'The latest iPhone with titanium design.', 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800&q=80'],
+    ['MacBook Air M3', 1099.00, 'Laptops', 'Supercharged by M3 chip.', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80'],
+    ['Sony WH-1000XM5', 349.99, 'Accessories', 'Industry-leading noise canceling headphones.', 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&q=80'],
+    ['Samsung Galaxy S24', 799.99, 'Smartphones', 'Galaxy AI is here.', 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&q=80'],
+    ['iPad Pro', 799.00, 'Tablets', 'The ultimate iPad experience.', 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&q=80'],
+    ['Logitech MX Master 3S', 99.00, 'Accessories', 'Performance wireless mouse.', 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80'],
+  ];
 
-if (productCount.count === 0) {
-  const insert = db.prepare('INSERT INTO products (name, price, category, description, image) VALUES (?, ?, ?, ?, ?)');
-  for (const p of products) insert.run(...p);
-} else {
-  // Update existing products with new images if they are still using picsum
-  const update = db.prepare('UPDATE products SET image = ? WHERE name = ?');
-  for (const p of products) {
-    update.run(p[4], p[0]);
+  if (productCount.count === 0) {
+    console.log('Seeding products into database...');
+    const insert = db.prepare('INSERT INTO products (name, price, category, description, image) VALUES (?, ?, ?, ?, ?)');
+    for (const p of products) insert.run(...p);
+    console.log('Seeding complete.');
+  } else {
+    console.log('Updating product images...');
+    const update = db.prepare('UPDATE products SET image = ? WHERE name = ?');
+    for (const p of products) {
+      update.run(p[4], p[0]);
+    }
+    console.log('Update complete.');
   }
+} catch (error) {
+  console.error('Database seeding error:', error);
 }
 
 async function startServer() {
