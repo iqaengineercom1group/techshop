@@ -76,10 +76,16 @@ try {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  // Railway assigns a port via process.env.PORT. Fallback to 3000 for local/AI Studio.
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json());
   app.use(cookieParser());
+
+  // Health Check for Railway/Vercel
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({ status: 'ok', uptime: process.uptime() });
+  });
 
   // Multer for file uploads
   const upload = multer({ dest: 'uploads/' });
@@ -218,9 +224,15 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    const distPath = path.join(__dirname, 'dist');
+    app.use(express.static(distPath));
     app.get('*', (req, res) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+      const indexPath = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        res.status(404).send('Frontend build (dist/index.html) not found. Please run npm run build.');
+      }
     });
   }
 
